@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistente de mangas y fittings</title>
+<style>
+/* VOICE: taller, directo, para usar con guantes en el teléfono
+   IDEA: la tarjeta de instrucciones pegada al lado de la prensa
+   PICTURE: los dos botones grandes son la pieza principal
+   COLOUR and TYPE: azul marino y naranja de los banners; Barlow
+   LAYOUT: una columna, pasos numerados, mensaje completo abajo */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#1f2937,#e8edf4);--navy:light-dark(#13213C,#1c2d4f);--soft:light-dark(#F1F4F8,#16233d);--line:light-dark(#C9D2DE,#2c3e60);--or:#F26B1D;--orink:light-dark(#B8480C,#FF9A5C);--yel:#F5B700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Barlow',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#13213C;color:#fff;padding:22px max(5vw,16px) 20px;border-bottom:8px solid var(--or)}
+.top h1{margin:0;font:800 clamp(32px,8vw,48px)/1.05 'Barlow Condensed',sans-serif;text-wrap:balance}
+.top p{margin:8px 0 0;color:#dbe3ee;font-size:17px;max-width:60ch}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.n{width:44px;height:44px;border-radius:50%;background:var(--or);color:#fff;font:800 26px/44px 'Barlow Condensed',sans-serif;text-align:center}
+.steps h2{margin:6px 0 8px;font:800 24px/1.15 'Barlow Condensed',sans-serif}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:14px;font:800 26px 'Barlow Condensed',sans-serif;letter-spacing:.3px;cursor:pointer;text-decoration:none}
+.copy{background:var(--or);color:#fff}
+.open{background:#13213C;color:#fff;border:3px solid var(--or)}
+.btn:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+.ok{min-height:26px;margin-top:6px;font-weight:700;color:var(--orink)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ex span{background:var(--yel);color:#13213C;border-radius:8px;padding:5px 10px;font-weight:700;font-size:16px}
+.tip{color:var(--ink);opacity:.85;font-size:16px;margin:0}
+</style>
+<header class="top">
+<h1>Asistente de mangas y fittings</h1>
+<p>Copia el mensaje, pégalo en la IA que uses (ChatGPT, Gemini, Copilot o la que sea) y pregúntale lo que necesites: qué fitting es, si sirve para una manga o cuál es el equivalente en otra marca.</p>
+</header>
+<main class="wrap">
+<ol class="steps">
+<li><div class="n">1</div><div><h2>Copia el mensaje</h2><button class="btn copy" id="copy" type="button">COPIAR MENSAJE</button><div class="ok" id="ok" role="status" aria-live="polite"></div></div></li>
+<li><div class="n">2</div><div><h2>Abre tu IA</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="btn open" href="https://chatgpt.com/" target="_blank" rel="noopener">CHATGPT</a><a class="btn open" href="https://gemini.google.com/app" target="_blank" rel="noopener">GEMINI</a></div><p class="tip" style="margin-top:8px">O abre la app de la IA que uses.</p></div></li>
+<li><div class="n">3</div><div><h2>Pega el mensaje y envíalo</h2><p class="tip">Mantén el dedo en la caja de texto, toca «Pegar» y envía. Espera que te conteste «Listo. ¿Qué necesitas?».</p></div></li>
+<li><div class="n">4</div><div><h2>Escribe tu duda o manda una foto</h2><div class="ex"><span>Fitting para manga 1/4 que salga macho swivel NPT 1/4</span><span>Se acabó el BW2308-08FJ, ¿cuál es el de Gates?</span><span>¿Qué es Y-2404-08-12?</span><span>¿Este fitting sirve para esta manga?</span></div></div></li>
+</ol>
+</main>
+<style>
+.msg{max-width:760px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.msg h2{font:800 26px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 6px}
+.msg p{margin:0 0 10px;font-size:16px}
+#txt{width:100%;height:420px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:15px/1.45 'Barlow',sans-serif;padding:14px;resize:vertical}
+#txt:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.sel{margin-top:10px;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 18px 'Barlow',sans-serif;cursor:pointer}
+.foot{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);font-weight:600}
+</style>
+<section class="msg" aria-labelledby="mt">
+<h2 id="mt">El mensaje completo</h2>
+<p>Si el botón de copiar no funciona, toca «Seleccionar todo» y copia a mano.</p>
+<textarea id="txt" readonly aria-label="Mensaje para pegar en la IA">Trabajo en un taller de mangas hidráulicas en Puerto Rico. Te voy a preguntar por fittings, terminales, adaptadores y mangas. Puedo pedirte una pieza (ej.: «necesito un fitting para manga 1/4 que salga macho swivel NPT 1/4»), preguntarte si un fitting sirve para una manga, darte un código para que me digas qué es o su equivalente en otra marca, o mandarte una foto. Usa internet y los catálogos oficiales de los fabricantes para confirmar. Abajo te explico cómo están hechos los códigos que usamos.
+
+CÓMO CONTESTAR
+1. Si falta información, pregúntame primero, poco a poco: qué va en cada lado (manga, otra rosca o nada = tapón), medidas, recto, 45° o 90°, giratorio o fijo, y si es para manga: marca, serie y dash de la manga.
+2. Luego dame: el código en nuestro formato, qué es en palabras sencillas, y el equivalente en la marca que te pida, con el enlace de donde lo sacaste.
+3. Si te mando foto: dime qué conexión parece y qué tengo que medir (diámetro de la rosca, hilos por pulgada o paso, ángulo del asiento) si no estás seguro.
+4. Contesta corto, en español sencillo. Si no estás seguro de que un código existe, dilo. Nunca inventes números de parte, presiones ni diámetros de prensado. El código final siempre se confirma en nuestro inventario (Business Central).
+
+MEDIDAS
+- Dash = dieciseisavos de pulgada: -04 = 4/16 = 1/4&quot;, -06 = 3/8&quot;, -08 = 1/2&quot;, -12 = 3/4&quot;, -16 = 1&quot;.
+- En la manga el dash es el diámetro interior (ID). En la rosca es la medida de la conexión, no el diámetro real.
+- Rosca JIC y ORB por dash: -3 3/8-24, -4 7/16-20, -5 1/2-20, -6 9/16-18, -8 3/4-16, -10 7/8-14, -12 1-1/16-12, -16 1-5/16-12, -20 1-5/8-12, -24 1-7/8-12.
+- Rosca ORFS por dash: -4 9/16-18, -6 11/16-16, -8 13/16-16, -10 1-14, -12 1-3/16-12, -16 1-7/16-12, -20 1-11/16-12, -24 2-12.
+- NPT es nominal: 1/8-27, 1/4-18 (mide ~13.7 mm por fuera), 3/8-18, 1/2-14, 3/4-14, 1-11.5. BSP: 1/8-28, 1/4-19, 3/8-19, 1/2-14, 3/4-14, 1-11.
+- Métrica 24° (DIN, ISO 8434-1): la medida va en mm (ej.: M14x1.5). En métrica, nuestros códigos ponen la rosca en mm (12 = M12, 14 = M14, 22 = M22).
+- Abreviaturas: M o MALE = macho, F o FEMALE = hembra, X o SWIVEL = giratorio, MP = macho NPT, FP = hembra NPT, MJ = macho JIC, FJX = hembra JIC giratoria, MB u ORB = O-ring boss, ADJ o NWO = ORB ajustable (con tuerca, arandela y O-ring).
+
+FUI (ADAPTADORES)
+Formato: PREFIJO-SERIE-[opciones]-AA-BB[-CC]. AA, BB y CC son los dash de cada lado, en el mismo orden de la descripción. Ej.: Y-2404-08-12 = 1/2 macho JIC x 3/4 macho NPT recto. A veces el código sale sin «Y-» o sin guiones.
+Las series siguen la numeración común de adaptadores en EE. UU. (la misma de Brennan y otros): con la serie y las medidas puedes buscar el equivalente en cualquier marca.
+Prefijos: Y = acero (base JIC/NPT/ORB). Y-OFS, OFS o FS = la misma serie pero con ORFS en vez de JIC. BPP = BSPP (BPP-MJ = macho JIC x macho BSPP; BPP-FJX = hembra JIC giratoria x macho BSPP). BST-MJ = macho JIC x macho BSPT. M-FJX = hembra JIC giratoria x macho métrico. JISM-MJ = métrico 30° (Komatsu/JIS) x macho JIC. BF = latón SAE 45° flare. BP = latón NPT. BPC-DOT = latón «push-to-connect» DOT para tubo de freno de aire. BAB-N = latón para freno de aire. BPO = latón «push-on». BHB = espiga de latón. BGH = rosca de manguera de jardín. SIF = acero «inverted flare». Y-FL = macho JIC x macho flare 45°. Y-GP = con puerto para manómetro. Y-SFK = kit de brida partida (61 o 62). S-QC / B-QC = acople rápido de acero / latón.
+Opciones: F = forjado (codos y tees). L, LL, LLL = cuerpo largo, extra largo, extra extra largo. S = lado NPT giratorio (MPX). SB = cuerpo corto. O = con O-ring (ORB recto). NWO = ORB ajustable. LN = con contratuerca (bulkhead). C = tapa (cap). P = tapón (plug). FB = buje plano. N = niple (con largo, ej. X2.5). En la serie 1700: 61 o 62 = código de la brida.
+Series (de más a menos piezas en nuestro inventario):
+2404 macho JIC x macho NPT recto · 2501 codo 90 macho JIC x macho NPT · 6400 macho JIC x macho ORB recto · 2403 unión macho JIC x macho JIC · 6801 codo 90 macho JIC x ORB ajustable · 6802 codo 45 macho JIC x ORB ajustable · 2503 codo 45 macho JIC x macho NPT · 5406 buje macho NPT x hembra NPT (5406-P = tapón NPT) · 2406 reductor hembra JIC x macho JIC · 1700 / 1703 / 1704 macho JIC x brida recto / 45 / 90 · 6500 codo 90 macho JIC x hembra JIC giratoria · 6505 hembra JIC giratoria x macho NPT (o BSPP o métrico según el prefijo) · 2408 tapón macho JIC · 2500 codo 90 macho JIC x macho JIC · 0304 tapa (cap) · 2405 macho JIC x hembra NPT · 1404 macho NPT x hembra NPT giratoria · 5500 codo 90 macho NPT x macho NPT · 5404 niple macho NPT x macho NPT · 5405 macho NPT x hembra NPT · 4404 espiga x macho NPT · 1501 codo 90 macho NPT x hembra NPT giratoria · 2601 tee macho JIC x macho JIC x macho NPT (rama) · 5502 codo 90 macho NPT x hembra NPT · 5000 cople hembra NPT x hembra NPT · 2700 bulkhead macho JIC x macho JIC · 4604 espiga x macho ORB · 1405 hembra NPT x hembra NPT giratoria · 1503 codo 45 macho NPT x hembra NPT giratoria · 6900 macho ORB x hembra NPT giratoria · 2603 tee macho JIC (3 lados) · 6902 / 6901 codo 45 / 90 ORB ajustable x hembra NPT giratoria · 6408 tapón ORB · 2701 / 2702 codo bulkhead 90 / 45 · 6402 macho ORB x hembra JIC giratoria · 6410 reductor macho ORB x hembra ORB · 6404 hembra ORB x macho NPT · 6502 codo 45 macho JIC x hembra JIC giratoria · 6504 macho JIC x hembra JIC giratoria recto · 6501 codo 90 hembra JIC giratoria x macho NPT · 6506 hembra JIC giratoria x hembra NPT · 5503 codo 45 macho NPT x hembra NPT · 5501 codo 45 macho NPT x macho NPT · 5504 / 5505 codo 90 / 45 hembra NPT x hembra NPT · 2502 / 2505 codo 90 / 45 macho JIC x hembra NPT · 2504 codo 45 macho JIC x macho JIC · 6806 codo 90 ORB ajustable x macho NPT · 6805 codo 90 ORB ajustable x hembra NPT · 6809 / 6810 codo 90 / 45 ORB ajustable x hembra JIC giratoria · 6565 hembra JIC giratoria x hembra JIC giratoria · 6464 macho ORB x ORB ajustable · 7801 codo 90 macho BSPP x BSPP ajustable · 0403 para soldar (braze) x macho JIC · 0306 contratuerca bulkhead · 0318 / 0319 tuerca y camisa de tubo · Tees 2602-2613 y 6600-6606, cruces 2650-2651 y 5655: la descripción dice cada lado en orden.
+
+MIDLAND
+Usa las mismas series pero pegadas, sin guiones, y las medidas en dieciseisavos al final: 240444 = 2404-4-4 (7/16-20 macho JIC x 1/4 macho NPT), 2404812 = 2404-8-12, 540684 = 5406-8-4 (buje 1/2 x 1/4), 550084 = 5500-8-4. Si los dos lados miden igual, a veces lleva una sola medida (55006 = codo 90 macho NPT 3/8 x 3/8).
+Acoples rápidos: ANV = ISO 7241 Serie A, HNV = ISO 7241 Serie B, NV = agrícola ISO 5675, FF = cara plana (flush face), KZEB = gato hidráulico de rosca, LSQVEP = rosca VEP. Medida: 14 = 1/4, 38 = 3/8, 12 = 1/2, 34 = 3/4, 1 = 1&quot;, 20 = 1-1/4. Final F o SF/SM = acople (hembra); M o PF = macho (plug/tip). Las series se parecen pero no se mezclan: confirma en el catálogo antes de cambiar una por otra.
+Otros: 7001-AA-MM = macho JIC dash AA x macho métrico MM×1.5. 7005-AA-L10-16 = macho JIC x métrico «bite type» DIN serie L, tubo 10, rosca M16. D2403-L08-L06 = unión de compresión DIN serie L (o S), tubo 8 x tubo 6.
+
+BALFLEX (TERMINALES DE MANGA)
+Formato BW23HH-TTtipo = terminal de una pieza (casquillo integrado, «multicrimp»). Formato 23-HHTT-tipo = terminal de dos piezas (el casquillo va aparte). HH = dash de la manga. TT = dash de la rosca (en métricas, la rosca en mm). Al final del tipo: 45 o 90 = codo; S, M o L = codo corto, mediano o largo.
+Ej.: BW2308-08FJ90 = manga 1/2 x hembra JIC giratoria 3/4-16, codo 90. BW2306-04MP = manga 3/8 x macho NPTF 1/4 fijo.
+Tipos: FJ = hembra JIC 37° giratoria. MJ = macho JIC rígido. MP = macho NPTF rígido. MPX = macho NPTF giratorio. FPX = hembra NPSM giratoria. OFT = hembra ORFS giratoria. OFTM = macho ORFS. OF45 / OF90 = hembra ORFS en codo. RA = macho ORB recto. RAX = macho ORB giratorio. BSPXF = hembra BSP 60° giratoria. BSPM = macho BSP 60°. DLF / DLM = métrica 24° serie liviana hembra / macho. DHF / DHM = métrica 24° serie pesada hembra (con O-ring) / macho. FX y JIS = hembra JIS 30°. JISM = JIS 60° métrica. PA = brida Código 61 (3000 psi). PH = brida Código 62 (6000 psi). CS = brida Caterpillar. HM = empate de manga (hose mender).
+Mangas Balflex en nuestro inventario: R1AT-HH (EN 853 1SN / SAE 100R1AT), R2AT-HH (2SN / 100R2AT), R16-HH (Balpac Premium SAE 100R16), R12-HH (Balmaster SAE 100R12), R3-HH (SAE 100R3). Final SC = cubierta lisa (smooth cover). HS-xxx = funda textil HoseShield (ID en mm). SG-xx-xx = resorte protector.
+Nuestro código no siempre es el número del catálogo de Balflex (por ejemplo, Balflex numera 23.0100.0402). Busca por la descripción.
+
+GATES
+Terminales: G + 5 dígitos - HHTT (HH = dash de manga, TT = dash de rosca). En la descripción sale el nombre corto: 8G-8FJX = manga -8, serie G (MegaCrimp), rosca -8, hembra JIC giratoria. Gates también tiene un «product number» de otro formato (ej. 7103-08205) y piezas XBULK con X al final.
+Series en nuestro inventario: G25100 MP macho NPTF (asiento 30°) · G25105 MPX macho NPTF giratorio · G25106 MPX90 · G25165 MJ macho JIC · G25170 FJX hembra JIC giratoria · G25175 FJX45 · G25179 / G25180 FJX90 (corto / mediano) · G25225 MFFOR macho ORFS · G25228 MFFORBKHD macho ORFS bulkhead · G25230 FFORX hembra ORFS giratoria · G25235 FFORX45 · G25240 FFORX90 · G25500 MIX macho inverted flare giratorio · G25510 MFA flareless · G25830 FBSPORX hembra BSPP giratoria · G25930 FJISX hembra JIS giratoria · G44195 MS macho SAE 45° · G17100 / G17170 serie B (-SS) · G20309 brida Código 61 · G20359 brida Código 62 · G20400-G20416 brida Caterpillar (recta, 45, 60, 90) · G94911 acople cara plana.
+Casquillos: G17995 (B1F), G20995 (GS1F-4, para manga de 4 espirales), G22995 (GSP1F-4), 80475X-80489X (PC1F, PowerCrimp), 80584X-80586X (M3KPC, para manga M3K).
+Mangas Gates (número de 5 dígitos): MXT (SAE 100R16), M3K, MXG 4K, TH7 y TH7NC (termoplástica, NC = no conductiva), y otras. La descripción trae el dash, la familia y el largo (ej. 4MXT XREEL).
+
+OTRAS MARCAS
+Pressure Connections: 16028N-XX / 16028C-XX = macho / hembra de cara plana ISO 16028 (XX = hembra NPT en dieciseisavos). 56N-XX / 56C-XX = ISO 7241-1 Serie A. BV = válvula de bola. CV = check. 6506-08-10 = misma serie 6506.
+PR Hydraulic Supply: T7-JCFX-0405 = terminal para manga termoplástica 1/4 x hembra JIC giratoria -5.
+Si te pregunto por otra marca (Parker, Eaton/Aeroquip, Manuli, Alfagomma, Brennan u otra), busca su catálogo oficial y haz lo mismo: decodifica, compara y dame su número con el enlace.
+
+CÓMO SACAR UN EQUIVALENTE
+1. Decodifica el código en atributos: tipo de pieza, conexión y género de cada lado, medidas, ángulo, y para qué manga (marca, serie y dash).
+2. Busca en el catálogo oficial de la otra marca la pieza con esos mismos atributos.
+3. Dame el número de esa marca y el enlace de donde lo sacaste.
+4. Adaptadores (rosca con rosca): si las conexiones y medidas son iguales, sirven entre marcas.
+5. Terminales de manga: el de otra marca solo se prensa en una manga de esa misma marca y con la tabla de prensado de ese fabricante. Si se acabó el Balflex y usamos el Gates, la manga también tiene que ser Gates compatible. Avísame siempre de esto.
+6. No compares por foto solamente: confirma conexión, medidas y serie.
+
+Si entendiste, contesta solo: «Listo. ¿Qué necesitas?»</textarea>
+<button class="sel" id="sel" type="button">Seleccionar todo</button>
+<div class="foot">La IA es una ayuda. El código que te dé se confirma en Business Central antes de sacar la pieza, y un terminal de otra marca solo se prensa en manga de esa misma marca.</div>
+</section>
+<script>
+{
+const t=document.getElementById('txt'),ok=document.getElementById('ok');
+function selectAll(){t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}}
+function fallback(){selectAll();let done=false;try{done=document.execCommand('copy')}catch(e){done=false}
+ok.textContent=done?'Copiado. Ahora abre tu IA y pégalo.':'No se pudo copiar solo: el texto quedó seleccionado abajo, cópialo a mano.'}
+document.getElementById('copy').addEventListener('click',()=>{
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>{ok.textContent='Copiado. Ahora abre tu IA y pégalo.'}).catch(fallback)}else{fallback()}});
+document.getElementById('sel').addEventListener('click',selectAll);
+}
+</script>
+</body>
+</html>
